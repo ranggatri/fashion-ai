@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fashion AI Generator</title>
+<meta name="description" content="Susun prompt foto fashion produk pakaian dan kirim ke Gemini.">
+<meta name="theme-color" content="#faf8f5">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><span class="logo">F</span><b>Fashion AI Generator</b></header>
+
+<main>
+<section id="p-beranda" class="page">
+  <p class="eyebrow">Studio foto di HP Anda</p>
+  <h1>Foto produk pakaian, tampil seperti katalog.</h1>
+  <p class="muted">Unggah foto pakaian, pilih model dan suasana, lalu kirim ke Gemini. Prompt dibuat otomatis.</p>
+  <button class="btn primary" data-go="buat">Mulai Membuat Foto</button>
+  <ol class="steps">
+    <li>Unggah foto produk</li>
+    <li>Pilih model, pose, dan latar</li>
+    <li>Tekan kirim, lalu pilih Gemini</li>
+    <li>Simpan hasil gambar dari Gemini</li>
+  </ol>
+</section>
+
+<section id="p-buat" class="page">
+  <h2>1. Foto produk</h2>
+  <label class="drop" id="drop">
+    <input id="file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+    <span><b>Pilih foto dari galeri</b><small>JPG, PNG, atau WebP. Satu foto.</small></span>
+  </label>
+  <figure id="preview" hidden>
+    <img id="img" alt="Pratinjau foto produk">
+    <div class="row">
+      <button class="btn" id="ganti">Ganti foto</button>
+      <button class="btn danger" id="hapus">Hapus foto</button>
+    </div>
+  </figure>
+
+  <h2>2. Atur foto</h2>
+  <p class="muted">Sudah ada pilihan awal. Ketuk bagian yang ingin diubah.</p>
+  <div id="groups"></div>
+  <p id="warn" class="note" hidden></p>
+
+  <h2>3. Kirim</h2>
+  <button class="btn primary" id="kirim">KIRIM FOTO + PROMPT KE GEMINI</button>
+  <p id="status" class="note" role="status" hidden></p>
+
+  <div id="fallback" class="card" hidden>
+    <b>Kirim secara manual</b>
+    <ol>
+      <li>Tekan <b>Salin Prompt</b>.</li>
+      <li>Tekan <b>Buka Gemini</b>.</li>
+      <li>Di Gemini, lampirkan foto produk dari galeri.</li>
+      <li>Tekan lama kolom teks, pilih <b>Tempel</b>, lalu kirim.</li>
+    </ol>
+    <button class="btn" id="salin2">Salin Prompt</button>
+    <button class="btn" id="foto">Bagikan Foto</button>
+    <a class="btn" href="https://gemini.google.com/app" target="_blank" rel="noopener">Buka Gemini</a>
+  </div>
+
+  <div class="row">
+    <button class="btn" id="salin">Salin Prompt</button>
+    <button class="btn" id="favorit">☆ Simpan Favorit</button>
+  </div>
+  <button class="link" id="manual">Gemini tidak muncul? Kirim manual</button>
+  <details class="card"><summary>Lihat prompt (Bahasa Inggris)</summary><textarea id="prompt" readonly rows="14"></textarea></details>
+</section>
+
+<section id="p-riwayat" class="page">
+  <h2>Favorit</h2>
+  <div id="favs"></div>
+  <h2>Riwayat</h2>
+  <div id="hist"></div>
+</section>
+
+<section id="p-atur" class="page">
+  <h2>Pengaturan</h2>
+  <button class="btn" id="pasang" hidden>Pasang di Layar Utama</button>
+  <button class="btn" id="reset">Kembalikan pilihan awal</button>
+  <button class="btn danger" id="clearHist">Hapus riwayat</button>
+  <button class="btn danger" id="clearAll">Hapus semua data lokal</button>
+  <div class="card">
+    <b>Tentang aplikasi</b>
+    <p>Aplikasi ini hanya menyusun prompt dan membuka menu berbagi Android. Gambar dibuat oleh Gemini, bukan oleh aplikasi ini.</p>
+    <p>Data tersimpan di HP Anda. Foto baru keluar dari HP saat Anda membagikannya.</p>
+    <p>Akurasi produk tidak bisa dijamin 100%. Selalu bandingkan hasil dengan foto asli sebelum dipakai berjualan.</p>
+  </div>
+</section>
+</main>
+
+<div id="toast" role="status"></div>
+<nav>
+  <button data-go="beranda">⌂<span>Beranda</span></button>
+  <button data-go="buat">✦<span>Buat</span></button>
+  <button data-go="riwayat">↺<span>Riwayat</span></button>
+  <button data-go="atur">⚙︎<span>Pengaturan</span></button>
+</nav>
+<script src="prompt.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
