@@ -144,6 +144,8 @@ $('#foto').onclick = async () => {
   if (await share({ title: TITLE, files: [photo] }) === 'gagal') toast('Gagal berbagi foto. Lampirkan dari galeri.');
 };
 $('#salin').onclick = $('#salin2').onclick = copyPrompt;
+// Tautan tetap membuka Gemini; prompt disalin pada ketukan yang sama
+$('#langsung').onclick = () => { update(); copyPrompt(); };
 
 // ---------- Riwayat & favorit ----------
 async function addHistory() {
