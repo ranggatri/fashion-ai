@@ -73,14 +73,17 @@ function setPhoto(f) {
   if (f) $('#img').src = url; else { $('#img').removeAttribute('src'); $('#file').value = ''; }
   status('');
 }
-$('#file').onchange = e => {
+$('#file').onchange = async e => {
   const f = e.target.files[0];
   if (!f) return;
   const ext = (f.name.split('.').pop() || '').toLowerCase();
   const type = f.type || { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' }[ext];
   if (!TYPES.includes(type)) { e.target.value = ''; return toast('Format harus JPG, PNG, atau WebP'); }
-  // Salinan di memori; file asli di galeri tidak disentuh
-  const file = new File([f], f.name || 'produk.jpg', { type });
+  // Isi foto dibaca penuh ke memori (file asli di galeri tidak disentuh);
+  // nama dibuat sederhana karena sebagian HP menolak nama yang rumit saat berbagi
+  let file;
+  try { file = new File([await f.arrayBuffer()], 'produk.' + (type === 'image/jpeg' ? 'jpg' : type.split('/')[1]), { type }); }
+  catch { e.target.value = ''; return toast('Foto tidak bisa dibaca. Pilih foto lain.'); }
   setPhoto(file);
   idb('kv', 'readwrite', s => s.put(file, 'photo')).catch(() => toast('Foto tidak bisa disimpan untuk nanti'));
 };
@@ -118,9 +121,10 @@ function showFallback(msg) {
   status(msg);
   $('#fallback').scrollIntoView({ block: 'start' });
 }
+let shareError = '';
 async function share(data) {
   try { await navigator.share(data); return 'ok'; }
-  catch (e) { return e.name === 'AbortError' ? 'batal' : 'gagal'; }
+  catch (e) { shareError = e.name + ': ' + e.message; return e.name === 'AbortError' ? 'batal' : 'gagal'; }
 }
 $('#kirim').onclick = async () => {
   if (needPhoto()) return;
@@ -135,13 +139,15 @@ $('#kirim').onclick = async () => {
   const r = await share(data);
   const c = await copied;
   if (r === 'gagal') return showFallback('Menu berbagi gagal dibuka. Kirim secara manual.');
-  if (r === 'batal') return status('Berbagi dibatalkan. Tekan tombol kirim untuk mencoba lagi.');
+  if (r === 'batal') return status('Berbagi dibatalkan. Tekan tombol kirim untuk mencoba lagi. Jika menu tidak muncul sama sekali, pilih ulang foto. (' + shareError + ')');
   status('Menu berbagi selesai. Periksa di Gemini: foto harus terlampir dan teks terisi.' + (c ? ' Jika teks kosong, tempel saja (prompt sudah disalin).' : ' Jika teks kosong, tekan Salin Prompt lalu tempel.') + ' Jangan lupa tekan kirim di Gemini.');
 };
 $('#manual').onclick = () => { if (!needPhoto()) showFallback('Ikuti langkah berikut.'); };
 $('#foto').onclick = async () => {
   if (needPhoto()) return;
-  if (await share({ title: TITLE, files: [photo] }) === 'gagal') toast('Gagal berbagi foto. Lampirkan dari galeri.');
+  if (await share({ files: [photo] }) === 'ok') return toast('Menu berbagi selesai');
+  status('Foto tidak terkirim. Lampirkan langsung dari galeri di Gemini. (' + shareError + ')');
+  $('#status').scrollIntoView({ block: 'center' });
 };
 $('#salin').onclick = $('#salin2').onclick = copyPrompt;
 // Tautan tetap membuka Gemini; prompt disalin pada ketukan yang sama
